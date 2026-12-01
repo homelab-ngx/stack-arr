@@ -14,11 +14,10 @@ let
   # Each app on Postgres through the local socket as its own user (peer
   # authentication, no password). The apps take the client's address from
   # X-Forwarded-For only from a trusted proxy and otherwise ask for a login:
-  # Caddy on the homelab host reaches every stack from 10.99.0.0/16. A
-  # request from the LAN counts as local and needs no login.
+  # Caddy reaches this stack from its gateway (HOMELAB_GATEWAY). A request
+  # from the LAN counts as local and needs no login.
   settings = name: {
     auth.required = "DisabledForLocalAddresses";
-    server.trustedNetworks = "10.99.0.0/16";
     postgres = {
       host = "/run/postgresql";
       port = 5432;
@@ -27,13 +26,47 @@ let
       logdb = "${name}-log";
     };
   };
+
+  # Trust only this stack's gateway (/32), read at start from HOMELAB_GATEWAY.
+  # If HOMELAB_GATEWAY is missing or empty (a core older than it), fall back
+  # to 10.99.0.0/16 so updating the stack on an older core does not lock Caddy
+  # out. Links only ship in a core that already sends HOMELAB_GATEWAY.
+  gatewayCidr = ''
+    cidr="''${HOMELAB_GATEWAY:+''${HOMELAB_GATEWAY}/32}"
+    : "''${cidr:=10.99.0.0/16}"
+  '';
+  trustedNetworksEnv = "/run/arr-trusted-networks/env";
 in
 {
   users.groups.media = { };
 
+  # The nixpkgs servarr modules pass settings as build-time env vars, so
+  # trustedNetworks is written to an env file at start instead.
+  systemd.services.arr-trusted-networks = {
+    description = "Write trusted proxy network for the arrs";
+    before = map (n: "${n}.service") arrs;
+    requiredBy = map (n: "${n}.service") arrs;
+    serviceConfig = {
+      Type = "oneshot";
+      RuntimeDirectory = "arr-trusted-networks";
+      RuntimeDirectoryPreserve = true;
+    };
+    script = ''
+      set -eu
+      ${gatewayCidr}
+      {
+        ${lib.concatMapStrings (name: ''
+          printf '%s__SERVER__TRUSTEDNETWORKS=%s\n' ${lib.toUpper name} "$cidr"
+        '') arrs}
+      } > ${trustedNetworksEnv}.tmp
+      mv ${trustedNetworksEnv}.tmp ${trustedNetworksEnv}
+    '';
+  };
+
   services.sonarr = {
     enable = true;
     dataDir = "/var/lib/sonarr";
+    environmentFiles = [ trustedNetworksEnv ];
     # nixpkgs ships Sonarr v5, which upstream releases on its develop branch.
     # Left on main, Sonarr's servers tell v5 to switch. nixpkgs still does the
     # updating: the module turns Sonarr's own updater off.
@@ -42,10 +75,12 @@ in
   services.radarr = {
     enable = true;
     dataDir = "/var/lib/radarr";
+    environmentFiles = [ trustedNetworksEnv ];
     settings = settings "radarr";
   };
   services.prowlarr = {
     enable = true;
+    environmentFiles = [ trustedNetworksEnv ];
     settings = settings "prowlarr";
   };
   users.users.sonarr.extraGroups = [ "media" ];
@@ -118,18 +153,21 @@ in
       checkForUpdates = false; # nix manages the version
       logLevel = "INFO";
       # No login of its own: only the stack itself, qBittorrent's namespace
-      # and Caddy on the homelab host (10.99.0.0/16) connect.
+      # and Caddy on the stack's gateway connect. authDisabledAllowedCIDRs is
+      # appended to config.toml at start from HOMELAB_GATEWAY.
       authDisabled = true;
       I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA = true;
-      authDisabledAllowedCIDRs = [
-        "127.0.0.1/32"
-        "10.200.0.0/30"
-        "10.99.0.0/16"
-      ];
     };
   };
   systemd.services.qui.serviceConfig = {
     BindPaths = [ "/pool/media" ];
     ReadWritePaths = [ "/pool/media" ];
+    ExecStartPre = lib.mkAfter [
+      (pkgs.writeShellScript "qui-trusted-cidrs" ''
+        set -eu
+        ${gatewayCidr}
+        printf 'authDisabledAllowedCIDRs = ["127.0.0.1/32", "10.200.0.0/30", "%s"]\n' "$cidr" >> /var/lib/qui/config.toml
+      '')
+    ];
   };
 }
