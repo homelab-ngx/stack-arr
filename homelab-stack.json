@@ -27,6 +27,10 @@
     {
       "host": "maintainerr",
       "port": 6246
+    },
+    {
+      "host": "bazarr",
+      "port": 6767
     }
   ],
   "variables": [
@@ -217,6 +221,24 @@
             "reason": "The web app, copied from the package at every start."
           }
         ]
+      },
+      {
+        "label": "Bazarr settings",
+        "path": "/var/lib/bazarr",
+        "exclude": [
+          {
+            "pattern": "/log/**",
+            "reason": "Log files."
+          },
+          {
+            "pattern": "/backup/**",
+            "reason": "The app's own backups. The database dumps cover them."
+          },
+          {
+            "pattern": "/cache/**",
+            "reason": "Cached provider answers. They download again."
+          }
+        ]
       }
     ]
   },
@@ -228,7 +250,8 @@
       "prowlarr.service",
       "postgresql.service",
       "seerr.service",
-      "maintainerr.service"
+      "maintainerr.service",
+      "bazarr.service"
     ]
   },
   "services": [
@@ -265,6 +288,11 @@
       "unit": "maintainerr.service",
       "icon": "maintainerr",
       "package": "maintainerr"
+    },
+    {
+      "unit": "bazarr.service",
+      "icon": "bazarr",
+      "package": "config.services.bazarr.package"
     }
   ]
 }

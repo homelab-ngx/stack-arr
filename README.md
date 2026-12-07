@@ -2,12 +2,12 @@
 
 [Sonarr](https://sonarr.tv), [Radarr](https://radarr.video),
 [Lidarr](https://lidarr.audio), [Prowlarr](https://prowlarr.com),
-[Seerr](https://seerr.dev) and
+[Bazarr](https://www.bazarr.media), [Seerr](https://seerr.dev) and
 [Maintainerr](https://github.com/Maintainerr/Maintainerr), as a stack for
 [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
-Everything is built from nixpkgs. Sonarr, Radarr, Lidarr, Prowlarr and Seerr
-keep their data in the stack's own PostgreSQL. Maintainerr supports only SQLite,
+Everything is built from nixpkgs. Sonarr, Radarr, Lidarr, Prowlarr, Bazarr
+and Seerr keep their data in the stack's own PostgreSQL. Maintainerr supports only SQLite,
 so it keeps its database in `/var/lib/maintainerr`.
 
 ## The download clients
@@ -85,6 +85,20 @@ then adds its music indexers to Lidarr. Add the download client in Lidarr
 under Settings > Download Clients, such as qBittorrent at `torrent` port
 8080.
 
+## Bazarr
+
+Bazarr finds subtitles for the shows in Sonarr and the movies in Radarr and
+saves each one next to its video. Under Settings, turn on Sonarr and Radarr
+and give each one `localhost`, its port (8989 for Sonarr, 7878 for Radarr)
+and its API key from Settings > General in that app. Both see the media
+folder at the same path as Bazarr, so no path mappings are needed. Then add
+the languages you want under Settings > Languages, and the subtitle sites
+under Settings > Providers. Bazarr searches nothing until both are set.
+
+Bazarr has no login at the start and no OIDC sign-in. Anyone who can open
+`https://bazarr.<your domain>` can change it. A user name and password can be
+set under Settings > General > Security.
+
 ## Getting started
 
 1. Add the stack: `homelab stacks add github:homelab-ngx/stack-arr`, or Add
@@ -97,9 +111,11 @@ under Settings > Download Clients, such as qBittorrent at `torrent` port
 5. Open Prowlarr, Sonarr, Radarr and Lidarr at their routes and connect them
    to each other and to the download client, such as qBittorrent at
    `torrent` port 8080. Give Lidarr its music folder.
-6. Link the stack to your player's stack, open `https://seerr.<your domain>`
+6. Open `https://bazarr.<your domain>`, connect it to Sonarr and Radarr, and
+   choose its languages and providers.
+7. Link the stack to your player's stack, open `https://seerr.<your domain>`
    and follow its setup.
-7. Open `https://maintainerr.<your domain>` and add the player, Sonarr,
+8. Open `https://maintainerr.<your domain>` and add the player, Sonarr,
    Radarr and Seerr under Settings.
 
 Sonarr, Radarr, Lidarr and Prowlarr ask for no login from your private
@@ -118,6 +134,7 @@ You approve each of these before the stack starts.
 - Route: `prowlarr.<your domain>` to port 9696 in the stack.
 - Route: `seerr.<your domain>` to port 5055 in the stack.
 - Route: `maintainerr.<your domain>` to port 6246 in the stack.
+- Route: `bazarr.<your domain>` to port 6767 in the stack.
 - Storage: the folder in `MEDIA_DIR`, at `/pool/media` in the stack, read-write.
 
 ## Variables
@@ -171,6 +188,10 @@ The stack recommends these folders. None is backed up until you add it to a back
   - Without `/maintainerr.sqlite*`. The live database. The database copy covers it.
   - Without `/logs/**`. Log files.
   - Without `/ui/**`. The web app, copied from the package at every start.
+- Bazarr settings: `/var/lib/bazarr` in the stack.
+  - Without `/log/**`. Log files.
+  - Without `/backup/**`. The app's own backups. The database dumps cover them.
+  - Without `/cache/**`. Cached provider answers. They download again.
 
 A backup run starts `postgresqlBackup.service` in the stack and waits for it before it copies.
 
@@ -185,6 +206,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `postgresql.service` is active.
 - `seerr.service` is active.
 - `maintainerr.service` is active.
+- `bazarr.service` is active.
 
 Manifest version 13, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
