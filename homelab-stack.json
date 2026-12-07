@@ -17,10 +17,6 @@
       "port": 9696
     },
     {
-      "host": "qui",
-      "port": 7476
-    },
-    {
       "host": "seerr",
       "port": 5055
     },
@@ -33,52 +29,10 @@
     {
       "name": "MEDIA_DIR",
       "kind": "path",
-      "description": "The media tree: the TV and movie libraries and qBittorrent's downloads (qbittorrent/ in it). Its group becomes the stack's media group, which every app uses.",
+      "description": "The media tree: the TV and movie libraries and the BitTorrent clients' downloads. Mount the same folder in the clients' stack, so imports hardlink. Its group becomes the stack's media group, which every app uses.",
       "required": true,
       "mount": "/pool/media",
       "group": "media"
-    },
-    {
-      "name": "VPN_PRIVATE_KEY",
-      "kind": "secret",
-      "description": "The WireGuard private key from your VPN provider's config (its PrivateKey line).",
-      "required": true
-    },
-    {
-      "name": "VPN_ADDRESS",
-      "kind": "env",
-      "description": "The tunnel address from the provider's config (Address), such as 10.2.0.2/32.",
-      "required": true
-    },
-    {
-      "name": "VPN_DNS",
-      "kind": "env",
-      "description": "The DNS server inside the tunnel (DNS in the provider's config), such as 10.2.0.1.",
-      "required": true
-    },
-    {
-      "name": "VPN_PEER_PUBLIC_KEY",
-      "kind": "env",
-      "description": "The server's public key (PublicKey under [Peer]).",
-      "required": true
-    },
-    {
-      "name": "VPN_ENDPOINT",
-      "kind": "env",
-      "description": "The server's address and port (Endpoint under [Peer]), such as 203.0.113.7:51820.",
-      "required": true
-    },
-    {
-      "name": "VPN_NATPMP_GATEWAY",
-      "kind": "env",
-      "description": "For a provider with NAT-PMP port forwarding (ProtonVPN: 10.2.0.1): the gateway to ask. The forwarded port is given to qBittorrent. Unset: no port forwarding.",
-      "required": false
-    },
-    {
-      "name": "QUI_SESSION_SECRET",
-      "kind": "secret",
-      "description": "Signs qui's sessions. Any random string, such as one from openssl rand -hex 32.",
-      "required": true
     }
   ],
   "backup": {
@@ -195,26 +149,6 @@
         ]
       },
       {
-        "label": "qBittorrent settings",
-        "path": "/var/lib/qbittorrent",
-        "exclude": [
-          {
-            "pattern": "/qBittorrent/cache/**",
-            "reason": "Temporary files."
-          }
-        ]
-      },
-      {
-        "label": "qui settings",
-        "path": "/var/lib/qui",
-        "exclude": [
-          {
-            "pattern": "/tracker-icons/**",
-            "reason": "Tracker icons. They download again."
-          }
-        ]
-      },
-      {
         "label": "Seerr settings",
         "path": "/var/lib/seerr",
         "exclude": [
@@ -258,9 +192,6 @@
       "radarr.service",
       "prowlarr.service",
       "postgresql.service",
-      "vpn.service",
-      "qbittorrent.service",
-      "qui.service",
       "seerr.service",
       "maintainerr.service"
     ]
@@ -284,19 +215,6 @@
     {
       "unit": "postgresql.service",
       "icon": "postgresql"
-    },
-    {
-      "unit": "vpn.service",
-      "icon": "wireguard"
-    },
-    {
-      "unit": "qbittorrent.service",
-      "icon": "qbittorrent",
-      "package": "config.services.qbittorrent.package"
-    },
-    {
-      "unit": "qui.service",
-      "icon": "qui"
     },
     {
       "unit": "seerr.service",

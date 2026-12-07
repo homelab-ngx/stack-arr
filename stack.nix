@@ -1,9 +1,10 @@
 { lib, pkgs, ... }:
 
-# Sonarr, Radarr and Prowlarr on the stack's own Postgres, and qui, the web
-# UI for qBittorrent (vpn.nix). Everything under the media folder is the
-# media group's: the homelab daemon's host module gives that group the
-# folder's gid and opens the routes' ports.
+# Sonarr, Radarr and Prowlarr on the stack's own Postgres. Everything under
+# the media folder is the media group's: the homelab daemon's host module
+# gives that group the folder's gid and opens the routes' ports. The
+# BitTorrent clients are in a stack of their own (stack-torrent), reached
+# through a link.
 
 let
   arrs = [
@@ -138,36 +139,5 @@ in
     location = "/var/backup/postgresql";
     compression = "zstd";
     startAt = "*-*-* 03:30:00";
-  };
-
-  # ── qui, the qBittorrent web UI ─────────────────────────────────────────
-  users.users.qui.extraGroups = [ "media" ];
-  services.qui = {
-    enable = true;
-    # The module hands this to qui through LoadCredential, so a file owned
-    # by the stack's root is enough.
-    secretFile = "/run/secrets/QUI_SESSION_SECRET";
-    settings = {
-      host = "0.0.0.0";
-      port = 7476;
-      checkForUpdates = false; # nix manages the version
-      logLevel = "INFO";
-      # No login of its own: only the stack itself, qBittorrent's namespace
-      # and Caddy on the stack's gateway connect. authDisabledAllowedCIDRs is
-      # appended to config.toml at start from HOMELAB_GATEWAY.
-      authDisabled = true;
-      I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA = true;
-    };
-  };
-  systemd.services.qui.serviceConfig = {
-    BindPaths = [ "/pool/media" ];
-    ReadWritePaths = [ "/pool/media" ];
-    ExecStartPre = lib.mkAfter [
-      (pkgs.writeShellScript "qui-trusted-cidrs" ''
-        set -eu
-        ${gatewayCidr}
-        printf 'authDisabledAllowedCIDRs = ["127.0.0.1/32", "10.200.0.0/30", "%s"]\n' "$cidr" >> /var/lib/qui/config.toml
-      '')
-    ];
   };
 }
