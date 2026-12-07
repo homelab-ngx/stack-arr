@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 13,
   "name": "arr",
   "nixpkgs": "nixos-unstable",
   "icon": "sonarr",
@@ -222,15 +222,18 @@
   "services": [
     {
       "unit": "sonarr.service",
-      "icon": "sonarr"
+      "icon": "sonarr",
+      "package": "config.services.sonarr.package"
     },
     {
       "unit": "radarr.service",
-      "icon": "radarr"
+      "icon": "radarr",
+      "package": "config.services.radarr.package"
     },
     {
       "unit": "prowlarr.service",
-      "icon": "prowlarr"
+      "icon": "prowlarr",
+      "package": "config.services.prowlarr.package"
     },
     {
       "unit": "postgresql.service",
@@ -242,7 +245,8 @@
     },
     {
       "unit": "qbittorrent.service",
-      "icon": "qbittorrent"
+      "icon": "qbittorrent",
+      "package": "config.services.qbittorrent.package"
     },
     {
       "unit": "qui.service",
