@@ -1,13 +1,13 @@
 # stack-arr
 
-[Sonarr](https://sonarr.tv), [Radarr](https://radarr.video) and
-[Prowlarr](https://prowlarr.com) with
+[Sonarr](https://sonarr.tv), [Radarr](https://radarr.video),
+[Prowlarr](https://prowlarr.com) and [Seerr](https://seerr.dev) with
 [qBittorrent](https://www.qbittorrent.org) behind a WireGuard VPN, as a
 stack for [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx). [qui](https://github.com/autobrr/qui) is the web UI for
 qBittorrent.
 
-Everything is built from nixpkgs. Sonarr, Radarr and Prowlarr keep their
-data in the stack's own PostgreSQL.
+Everything is built from nixpkgs. Sonarr, Radarr, Prowlarr and Seerr keep
+their data in the stack's own PostgreSQL.
 
 ## The VPN
 
@@ -23,6 +23,24 @@ port every 45 seconds and sets it as qBittorrent's listening port. Four
 failed requests in a row rebuild the tunnel and restart qBittorrent. Without
 the variable there is no port forwarding.
 
+## Seerr
+
+Seerr takes media requests from the users of your Plex, Jellyfin or Emby
+server and sends them to Sonarr and Radarr. It runs in the same stack, so it
+reaches them at `localhost`: Sonarr on port 8989, Radarr on port 7878. Each
+app's API key is under Settings > General.
+
+The player runs in a stack of its own, which Seerr reaches only through a
+link. Link the two stacks with `homelab stacks link add <this stack> <player
+stack>`, or on the stack's page. The player's stack name is then its
+hostname. With [stack-plex-jellyfin](https://github.com/homelab-ngx/stack-plex-jellyfin)
+installed as `players`, Plex is `players` port 32400 and Jellyfin is
+`players` port 8096.
+
+People sign in to Seerr with their Plex, Jellyfin or Emby account, and the
+first one to sign in becomes its admin. Seerr 3.5 has no OIDC sign-in, so the
+stack has no variables for one.
+
 ## Getting started
 
 1. Add the stack: `homelab stacks add github:homelab-ngx/stack-arr`, or Add
@@ -35,6 +53,8 @@ the variable there is no port forwarding.
    instance is already added.
 6. Open Prowlarr, Sonarr and Radarr at their routes and connect them to each
    other and to qBittorrent at `10.200.0.2`, port 8080.
+7. Link the stack to your player's stack, open `https://seerr.<your domain>`
+   and follow its setup.
 
 qBittorrent saves to `qbittorrent/` in the media folder. Its web UI answers
 only inside the stack, without a login. Sonarr, Radarr and Prowlarr ask for
@@ -51,6 +71,7 @@ You approve each of these before the stack starts.
 - Route: `radarr.<your domain>` to port 7878 in the stack.
 - Route: `prowlarr.<your domain>` to port 9696 in the stack.
 - Route: `qui.<your domain>` to port 7476 in the stack.
+- Route: `seerr.<your domain>` to port 5055 in the stack.
 - Storage: the folder in `MEDIA_DIR`, at `/pool/media` in the stack, read-write.
 
 ## Variables
@@ -100,6 +121,9 @@ The stack recommends these folders. None is backed up until you add it to a back
   - Without `/qBittorrent/cache/**`. Temporary files.
 - qui settings: `/var/lib/qui` in the stack.
   - Without `/tracker-icons/**`. Tracker icons. They download again.
+- Seerr settings: `/var/lib/seerr` in the stack.
+  - Without `/logs/**`. Log files.
+  - Without `/cache/**`. Cached images and lists. They download again.
 
 A backup run starts `postgresqlBackup.service` in the stack and waits for it before it copies.
 
@@ -114,6 +138,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `vpn.service` is active.
 - `qbittorrent.service` is active.
 - `qui.service` is active.
+- `seerr.service` is active.
 
 Manifest version 13, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
