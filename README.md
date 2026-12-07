@@ -2,7 +2,8 @@
 
 [Sonarr](https://sonarr.tv), [Radarr](https://radarr.video),
 [Lidarr](https://lidarr.audio), [Prowlarr](https://prowlarr.com),
-[Bazarr](https://www.bazarr.media), [Seerr](https://seerr.dev) and
+[Bazarr](https://www.bazarr.media), [SABnzbd](https://sabnzbd.org),
+[Seerr](https://seerr.dev) and
 [Maintainerr](https://github.com/Maintainerr/Maintainerr), as a stack for
 [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
@@ -25,6 +26,40 @@ hardlink instead of copying.
 
 Versions of this stack before stack-torrent ran qBittorrent, qui and the
 VPN themselves. stack-torrent's README has the steps to move them.
+
+## SABnzbd
+
+SABnzbd downloads from Usenet. It needs an account with a Usenet provider:
+add the provider's server in the wizard it opens the first time, or later
+under Config > Servers. The stack adds no server.
+
+On a new install it downloads to `sabnzbd/incomplete` in the media folder
+and moves finished jobs to `sabnzbd/complete`, with group write, so Sonarr,
+Radarr and Lidarr import them with a hardlink. Add it in each of them under
+Settings > Download Clients as SABnzbd at `localhost` port 8080, with the API
+key from SABnzbd's Config > General.
+
+Before each start the stack sets SABnzbd's address and port to `0.0.0.0` and
+8080, and adds `sabnzbd.<your domain>` and the stack's name to its host
+whitelist. A change to the address or port in Config > General is undone at
+the next start. Every other setting stays as you set it.
+
+SABnzbd has no login at the start and no OIDC sign-in. Anyone who can open
+`https://sabnzbd.<your domain>` can change it. A user name and password can
+be set under Config > General.
+
+### A VPN for SABnzbd
+
+SABnzbd runs with no VPN. With SSL on for the server, which most providers
+take on port 563, your internet provider sees that you connect to the Usenet
+provider but not what you download. stack-torrent's WireGuard tunnel carries
+only that stack's own clients, since a stack can't send its traffic through
+another stack.
+
+If your VPN provider offers a SOCKS5 proxy, SABnzbd can use it: set it under
+Config > General > SOCKS5 Proxy, such as
+`socks5://user:password@proxy.example.com:1080`. SABnzbd then makes all its
+outgoing connections through the proxy.
 
 ## Seerr
 
@@ -111,11 +146,14 @@ set under Settings > General > Security.
 5. Open Prowlarr, Sonarr, Radarr and Lidarr at their routes and connect them
    to each other and to the download client, such as qBittorrent at
    `torrent` port 8080. Give Lidarr its music folder.
-6. Open `https://bazarr.<your domain>`, connect it to Sonarr and Radarr, and
+6. For Usenet, open `https://sabnzbd.<your domain>`, add your provider's
+   server, and add SABnzbd as a download client in Sonarr, Radarr and
+   Lidarr.
+7. Open `https://bazarr.<your domain>`, connect it to Sonarr and Radarr, and
    choose its languages and providers.
-7. Link the stack to your player's stack, open `https://seerr.<your domain>`
+8. Link the stack to your player's stack, open `https://seerr.<your domain>`
    and follow its setup.
-8. Open `https://maintainerr.<your domain>` and add the player, Sonarr,
+9. Open `https://maintainerr.<your domain>` and add the player, Sonarr,
    Radarr and Seerr under Settings.
 
 Sonarr, Radarr, Lidarr and Prowlarr ask for no login from your private
@@ -135,6 +173,7 @@ You approve each of these before the stack starts.
 - Route: `seerr.<your domain>` to port 5055 in the stack.
 - Route: `maintainerr.<your domain>` to port 6246 in the stack.
 - Route: `bazarr.<your domain>` to port 6767 in the stack.
+- Route: `sabnzbd.<your domain>` to port 8080 in the stack.
 - Storage: the folder in `MEDIA_DIR`, at `/pool/media` in the stack, read-write.
 
 ## Variables
@@ -192,6 +231,9 @@ The stack recommends these folders. None is backed up until you add it to a back
   - Without `/log/**`. Log files.
   - Without `/backup/**`. The app's own backups. The database dumps cover them.
   - Without `/cache/**`. Cached provider answers. They download again.
+- SABnzbd settings: `/var/lib/sabnzbd` in the stack.
+  - Without `/logs/**`. Log files.
+  - Without `/admin/**`. The queue and the download history.
 
 A backup run starts `postgresqlBackup.service` in the stack and waits for it before it copies.
 
@@ -207,6 +249,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `seerr.service` is active.
 - `maintainerr.service` is active.
 - `bazarr.service` is active.
+- `sabnzbd.service` is active.
 
 Manifest version 13, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 

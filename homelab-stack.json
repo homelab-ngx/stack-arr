@@ -31,6 +31,10 @@
     {
       "host": "bazarr",
       "port": 6767
+    },
+    {
+      "host": "sabnzbd",
+      "port": 8080
     }
   ],
   "variables": [
@@ -239,6 +243,20 @@
             "reason": "Cached provider answers. They download again."
           }
         ]
+      },
+      {
+        "label": "SABnzbd settings",
+        "path": "/var/lib/sabnzbd",
+        "exclude": [
+          {
+            "pattern": "/logs/**",
+            "reason": "Log files."
+          },
+          {
+            "pattern": "/admin/**",
+            "reason": "The queue and the download history."
+          }
+        ]
       }
     ]
   },
@@ -251,7 +269,8 @@
       "postgresql.service",
       "seerr.service",
       "maintainerr.service",
-      "bazarr.service"
+      "bazarr.service",
+      "sabnzbd.service"
     ]
   },
   "services": [
@@ -293,6 +312,11 @@
       "unit": "bazarr.service",
       "icon": "bazarr",
       "package": "config.services.bazarr.package"
+    },
+    {
+      "unit": "sabnzbd.service",
+      "icon": "sabnzbd",
+      "package": "config.services.sabnzbd.package"
     }
   ]
 }
