@@ -1,5 +1,5 @@
 {
-  description = "Sonarr, Radarr, Prowlarr, Seerr and Maintainerr as a stack for homelab-ngx";
+  description = "Sonarr, Radarr, Lidarr, Prowlarr, Seerr and Maintainerr as a stack for homelab-ngx";
 
   # The homelab daemon builds nixosModules.default on its base module with
   # the nixpkgs homelab-stack.json recommends (manifest version 9).

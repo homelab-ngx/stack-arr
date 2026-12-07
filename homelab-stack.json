@@ -13,6 +13,10 @@
       "port": 7878
     },
     {
+      "host": "lidarr",
+      "port": 8686
+    },
+    {
       "host": "prowlarr",
       "port": 9696
     },
@@ -111,6 +115,36 @@
         ]
       },
       {
+        "label": "Lidarr settings",
+        "path": "/var/lib/lidarr",
+        "exclude": [
+          {
+            "pattern": "/MediaCover/**",
+            "reason": "Cover images. They download again."
+          },
+          {
+            "pattern": "/Backups/**",
+            "reason": "The app's own backups. The database dumps cover them."
+          },
+          {
+            "pattern": "/logs/**",
+            "reason": "Log files."
+          },
+          {
+            "pattern": "/logs.db*",
+            "reason": "The log database."
+          },
+          {
+            "pattern": "/.cache/**",
+            "reason": "Temporary files."
+          },
+          {
+            "pattern": "/Sentry/**",
+            "reason": "Crash reports."
+          }
+        ]
+      },
+      {
         "label": "Prowlarr settings",
         "path": "/var/lib/prowlarr",
         "exclude": [
@@ -190,6 +224,7 @@
     "units": [
       "sonarr.service",
       "radarr.service",
+      "lidarr.service",
       "prowlarr.service",
       "postgresql.service",
       "seerr.service",
@@ -206,6 +241,11 @@
       "unit": "radarr.service",
       "icon": "radarr",
       "package": "config.services.radarr.package"
+    },
+    {
+      "unit": "lidarr.service",
+      "icon": "lidarr",
+      "package": "config.services.lidarr.package"
     },
     {
       "unit": "prowlarr.service",

@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 
-# Sonarr, Radarr and Prowlarr on the stack's own Postgres. Everything under
+# Sonarr, Radarr, Lidarr and Prowlarr on the stack's own Postgres. Everything under
 # the media folder is the media group's: the homelab daemon's host module
 # gives that group the folder's gid and opens the routes' ports. The
 # BitTorrent clients are in a stack of their own (stack-torrent), reached
@@ -10,6 +10,7 @@ let
   arrs = [
     "sonarr"
     "radarr"
+    "lidarr"
     "prowlarr"
   ];
   # Each app on Postgres through the local socket as its own user (peer
@@ -79,6 +80,12 @@ in
     environmentFiles = [ trustedNetworksEnv ];
     settings = settings "radarr";
   };
+  services.lidarr = {
+    enable = true;
+    dataDir = "/var/lib/lidarr";
+    environmentFiles = [ trustedNetworksEnv ];
+    settings = settings "lidarr";
+  };
   services.prowlarr = {
     enable = true;
     environmentFiles = [ trustedNetworksEnv ];
@@ -86,6 +93,7 @@ in
   };
   users.users.sonarr.extraGroups = [ "media" ];
   users.users.radarr.extraGroups = [ "media" ];
+  users.users.lidarr.extraGroups = [ "media" ];
 
   # Upstream runs Prowlarr as a DynamicUser; Postgres peer authentication
   # wants a user that exists.

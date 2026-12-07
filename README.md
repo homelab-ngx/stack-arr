@@ -1,12 +1,13 @@
 # stack-arr
 
 [Sonarr](https://sonarr.tv), [Radarr](https://radarr.video),
-[Prowlarr](https://prowlarr.com), [Seerr](https://seerr.dev) and
+[Lidarr](https://lidarr.audio), [Prowlarr](https://prowlarr.com),
+[Seerr](https://seerr.dev) and
 [Maintainerr](https://github.com/Maintainerr/Maintainerr), as a stack for
 [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
-Everything is built from nixpkgs. Sonarr, Radarr, Prowlarr and Seerr keep
-their data in the stack's own PostgreSQL. Maintainerr supports only SQLite,
+Everything is built from nixpkgs. Sonarr, Radarr, Lidarr, Prowlarr and Seerr
+keep their data in the stack's own PostgreSQL. Maintainerr supports only SQLite,
 so it keeps its database in `/var/lib/maintainerr`.
 
 ## The download clients
@@ -65,6 +66,25 @@ or the player.
 Maintainerr has no login and no OIDC sign-in. Anyone who can open
 `https://maintainerr.<your domain>` can change its rules and delete media.
 
+## Lidarr
+
+Lidarr is Sonarr for music. It follows the artists you add, finds their
+albums through Prowlarr, sends them to the download client and imports the
+files into your music folder.
+
+The music folder must be inside `MEDIA_DIR`, since that is the only folder
+the stack mounts. A folder `music` in it is `/pool/media/music` in Lidarr. Add
+it under Settings > Media Management > Root Folders. Lidarr renames the files
+it imports only when Rename Tracks is on, on the same page; it is off at the
+start.
+
+To give Lidarr the indexers, add it in Prowlarr under Settings > Apps, with
+`http://localhost:8686` as the Lidarr server, `http://localhost:9696` as the
+Prowlarr server and Lidarr's API key from its Settings > General. Prowlarr
+then adds its music indexers to Lidarr. Add the download client in Lidarr
+under Settings > Download Clients, such as qBittorrent at `torrent` port
+8080.
+
 ## Getting started
 
 1. Add the stack: `homelab stacks add github:homelab-ngx/stack-arr`, or Add
@@ -74,15 +94,16 @@ Maintainerr has no login and no OIDC sign-in. Anyone who can open
 3. Approve the grants and start the stack.
 4. Install stack-torrent with the same media folder, and link this stack to
    it.
-5. Open Prowlarr, Sonarr and Radarr at their routes and connect them to each
-   other and to the download client, such as qBittorrent at `torrent` port
-   8080.
+5. Open Prowlarr, Sonarr, Radarr and Lidarr at their routes and connect them
+   to each other and to the download client, such as qBittorrent at
+   `torrent` port 8080. Give Lidarr its music folder.
 6. Link the stack to your player's stack, open `https://seerr.<your domain>`
    and follow its setup.
 7. Open `https://maintainerr.<your domain>` and add the player, Sonarr,
    Radarr and Seerr under Settings.
 
-Sonarr, Radarr and Prowlarr ask for no login from your private network.
+Sonarr, Radarr, Lidarr and Prowlarr ask for no login from your private
+network.
 
 <!-- manifest:start -->
 <!-- Made from homelab-stack.json. Change the manifest, not these lines. -->
@@ -93,6 +114,7 @@ You approve each of these before the stack starts.
 
 - Route: `sonarr.<your domain>` to port 8989 in the stack.
 - Route: `radarr.<your domain>` to port 7878 in the stack.
+- Route: `lidarr.<your domain>` to port 8686 in the stack.
 - Route: `prowlarr.<your domain>` to port 9696 in the stack.
 - Route: `seerr.<your domain>` to port 5055 in the stack.
 - Route: `maintainerr.<your domain>` to port 6246 in the stack.
@@ -125,6 +147,13 @@ The stack recommends these folders. None is backed up until you add it to a back
   - Without `/.cache/**`. Temporary files.
   - Without `/Sentry/**`. Crash reports.
   - Without `/*.db`. A SQLite database from before Postgres. The database dumps hold the current data.
+- Lidarr settings: `/var/lib/lidarr` in the stack.
+  - Without `/MediaCover/**`. Cover images. They download again.
+  - Without `/Backups/**`. The app's own backups. The database dumps cover them.
+  - Without `/logs/**`. Log files.
+  - Without `/logs.db*`. The log database.
+  - Without `/.cache/**`. Temporary files.
+  - Without `/Sentry/**`. Crash reports.
 - Prowlarr settings: `/var/lib/prowlarr` in the stack.
   - Without `/MediaCover/**`. Cover images. They download again.
   - Without `/Backups/**`. The app's own backups. The database dumps cover them.
@@ -151,6 +180,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 
 - `sonarr.service` is active.
 - `radarr.service` is active.
+- `lidarr.service` is active.
 - `prowlarr.service` is active.
 - `postgresql.service` is active.
 - `seerr.service` is active.
