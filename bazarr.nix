@@ -8,6 +8,7 @@
   services.bazarr = {
     enable = true;
     dataDir = "/var/lib/bazarr";
+    group = "media";
     settings = {
       general.port = 6767;
       postgresql = {
@@ -19,7 +20,6 @@
       };
     };
   };
-  users.users.bazarr.extraGroups = [ "media" ];
 
   services.postgresql = {
     ensureDatabases = [ "bazarr" ];
