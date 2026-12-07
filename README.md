@@ -1,13 +1,15 @@
 # stack-arr
 
 [Sonarr](https://sonarr.tv), [Radarr](https://radarr.video),
-[Prowlarr](https://prowlarr.com) and [Seerr](https://seerr.dev) with
+[Prowlarr](https://prowlarr.com), [Seerr](https://seerr.dev) and
+[Maintainerr](https://github.com/Maintainerr/Maintainerr) with
 [qBittorrent](https://www.qbittorrent.org) behind a WireGuard VPN, as a
 stack for [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx). [qui](https://github.com/autobrr/qui) is the web UI for
 qBittorrent.
 
 Everything is built from nixpkgs. Sonarr, Radarr, Prowlarr and Seerr keep
-their data in the stack's own PostgreSQL.
+their data in the stack's own PostgreSQL. Maintainerr supports only SQLite,
+so it keeps its database in `/var/lib/maintainerr`.
 
 ## The VPN
 
@@ -41,6 +43,28 @@ People sign in to Seerr with their Plex, Jellyfin or Emby account, and the
 first one to sign in becomes its admin. Seerr 3.5 has no OIDC sign-in, so the
 stack has no variables for one.
 
+## Maintainerr
+
+Maintainerr removes media by rules you write, such as movies nobody has
+watched in a year. A rule fills a collection, which shows in Plex or
+Jellyfin. After the number of days you set on the collection, Maintainerr
+runs its action on each item: delete or unmonitor it in Sonarr or Radarr,
+or delete it from the player. It can also clear the item's request in Seerr,
+so it can be requested again. The stack comes with no rules, so nothing is
+removed until you write one.
+
+It reaches the player the way Seerr does, through the link to the player's
+stack: `players` port 32400 for Plex, `players` port 8096 for Jellyfin. It
+reaches Sonarr, Radarr and Seerr at `localhost`, on ports 8989, 7878 and
+5055. Each API key is under Settings > General in that app.
+
+The stack does not mount the media folder in Maintainerr, so its cleanup of
+leftover folders on disk finds nothing. Files are removed by Sonarr, Radarr
+or the player.
+
+Maintainerr has no login and no OIDC sign-in. Anyone who can open
+`https://maintainerr.<your domain>` can change its rules and delete media.
+
 ## Getting started
 
 1. Add the stack: `homelab stacks add github:homelab-ngx/stack-arr`, or Add
@@ -55,6 +79,8 @@ stack has no variables for one.
    other and to qBittorrent at `10.200.0.2`, port 8080.
 7. Link the stack to your player's stack, open `https://seerr.<your domain>`
    and follow its setup.
+8. Open `https://maintainerr.<your domain>` and add the player, Sonarr,
+   Radarr and Seerr under Settings.
 
 qBittorrent saves to `qbittorrent/` in the media folder. Its web UI answers
 only inside the stack, without a login. Sonarr, Radarr and Prowlarr ask for
@@ -72,6 +98,7 @@ You approve each of these before the stack starts.
 - Route: `prowlarr.<your domain>` to port 9696 in the stack.
 - Route: `qui.<your domain>` to port 7476 in the stack.
 - Route: `seerr.<your domain>` to port 5055 in the stack.
+- Route: `maintainerr.<your domain>` to port 6246 in the stack.
 - Storage: the folder in `MEDIA_DIR`, at `/pool/media` in the stack, read-write.
 
 ## Variables
@@ -124,6 +151,11 @@ The stack recommends these folders. None is backed up until you add it to a back
 - Seerr settings: `/var/lib/seerr` in the stack.
   - Without `/logs/**`. Log files.
   - Without `/cache/**`. Cached images and lists. They download again.
+- Maintainerr database copy: `/var/backup/maintainerr` in the stack.
+- Maintainerr settings: `/var/lib/maintainerr` in the stack.
+  - Without `/maintainerr.sqlite*`. The live database. The database copy covers it.
+  - Without `/logs/**`. Log files.
+  - Without `/ui/**`. The web app, copied from the package at every start.
 
 A backup run starts `postgresqlBackup.service` in the stack and waits for it before it copies.
 
@@ -139,6 +171,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `qbittorrent.service` is active.
 - `qui.service` is active.
 - `seerr.service` is active.
+- `maintainerr.service` is active.
 
 Manifest version 13, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 

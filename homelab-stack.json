@@ -23,6 +23,10 @@
     {
       "host": "seerr",
       "port": 5055
+    },
+    {
+      "host": "maintainerr",
+      "port": 6246
     }
   ],
   "variables": [
@@ -223,6 +227,28 @@
             "reason": "Cached images and lists. They download again."
           }
         ]
+      },
+      {
+        "label": "Maintainerr database copy",
+        "path": "/var/backup/maintainerr"
+      },
+      {
+        "label": "Maintainerr settings",
+        "path": "/var/lib/maintainerr",
+        "exclude": [
+          {
+            "pattern": "/maintainerr.sqlite*",
+            "reason": "The live database. The database copy covers it."
+          },
+          {
+            "pattern": "/logs/**",
+            "reason": "Log files."
+          },
+          {
+            "pattern": "/ui/**",
+            "reason": "The web app, copied from the package at every start."
+          }
+        ]
       }
     ]
   },
@@ -235,7 +261,8 @@
       "vpn.service",
       "qbittorrent.service",
       "qui.service",
-      "seerr.service"
+      "seerr.service",
+      "maintainerr.service"
     ]
   },
   "services": [
@@ -275,6 +302,11 @@
       "unit": "seerr.service",
       "icon": "seerr",
       "package": "config.services.seerr.package"
+    },
+    {
+      "unit": "maintainerr.service",
+      "icon": "maintainerr",
+      "package": "maintainerr"
     }
   ]
 }
