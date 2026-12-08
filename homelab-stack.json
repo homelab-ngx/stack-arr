@@ -1,19 +1,68 @@
 {
   "$schema": "https://homelab-ngx.com/schema/stack-1.json",
-  "version": "1.0",
+  "version": "1.1",
   "name": "arr",
+  "description": "The arr apps for TV, movies and music, with indexers, subtitles, requests and Usenet.",
   "nixpkgs": "nixos-unstable",
   "icon": "sonarr",
   "services": [
-    { "unit": "sonarr.service", "package": "config.services.sonarr.package" },
-    { "unit": "radarr.service", "package": "config.services.radarr.package" },
-    { "unit": "lidarr.service", "package": "config.services.lidarr.package" },
-    { "unit": "prowlarr.service", "package": "config.services.prowlarr.package" },
-    { "unit": "postgresql.service" },
-    { "unit": "seerr.service", "package": "config.services.seerr.package" },
-    { "unit": "maintainerr.service", "package": "maintainerr" },
-    { "unit": "bazarr.service", "package": "config.services.bazarr.package" },
-    { "unit": "sabnzbd.service", "package": "config.services.sabnzbd.package" }
+    {
+      "unit": "sonarr.service",
+      "label": "Sonarr",
+      "description": "Smart PVR for newsgroup and bittorrent users.",
+      "upstream": "https://sonarr.tv",
+      "package": "config.services.sonarr.package"
+    },
+    {
+      "unit": "radarr.service",
+      "label": "Radarr",
+      "description": "Movie organizer and manager for Usenet and torrent users.",
+      "upstream": "https://radarr.video",
+      "package": "config.services.radarr.package"
+    },
+    {
+      "unit": "lidarr.service",
+      "label": "Lidarr",
+      "description": "Music collection manager for Usenet and BitTorrent users.",
+      "upstream": "https://lidarr.audio",
+      "package": "config.services.lidarr.package"
+    },
+    {
+      "unit": "prowlarr.service",
+      "label": "Prowlarr",
+      "description": "Indexer manager and proxy for torrent trackers and Usenet indexers.",
+      "upstream": "https://prowlarr.com",
+      "package": "config.services.prowlarr.package"
+    },
+    { "unit": "postgresql.service", "label": "PostgreSQL", "upstream": "https://www.postgresql.org" },
+    {
+      "unit": "seerr.service",
+      "label": "Seerr",
+      "description": "Media request and discovery manager for Jellyfin, Plex and Emby.",
+      "upstream": "https://seerr.dev",
+      "package": "config.services.seerr.package"
+    },
+    {
+      "unit": "maintainerr.service",
+      "label": "Maintainerr",
+      "description": "Media library maintenance tool for Plex, Jellyfin and Emby.",
+      "upstream": "https://maintainerr.info",
+      "package": "maintainerr"
+    },
+    {
+      "unit": "bazarr.service",
+      "label": "Bazarr",
+      "description": "Companion to Sonarr and Radarr that manages and downloads subtitles.",
+      "upstream": "https://www.bazarr.media",
+      "package": "config.services.bazarr.package"
+    },
+    {
+      "unit": "sabnzbd.service",
+      "label": "SABnzbd",
+      "description": "Automated Usenet download tool.",
+      "upstream": "https://sabnzbd.org",
+      "package": "config.services.sabnzbd.package"
+    }
   ],
   "grants": {
     "routes": [
