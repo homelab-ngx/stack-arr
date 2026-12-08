@@ -162,6 +162,20 @@ network.
 <!-- manifest:start -->
 <!-- Made from homelab-stack.json. Change the manifest, not these lines. -->
 
+The arr apps for TV, movies and music, with indexers, subtitles, requests and Usenet.
+
+## Services
+
+- [Sonarr](https://sonarr.tv) (`sonarr.service`): Smart PVR for newsgroup and bittorrent users.
+- [Radarr](https://radarr.video) (`radarr.service`): Movie organizer and manager for Usenet and torrent users.
+- [Lidarr](https://lidarr.audio) (`lidarr.service`): Music collection manager for Usenet and BitTorrent users.
+- [Prowlarr](https://prowlarr.com) (`prowlarr.service`): Indexer manager and proxy for torrent trackers and Usenet indexers.
+- [PostgreSQL](https://www.postgresql.org) (`postgresql.service`)
+- [Seerr](https://seerr.dev) (`seerr.service`): Media request and discovery manager for Jellyfin, Plex and Emby.
+- [Maintainerr](https://maintainerr.info) (`maintainerr.service`): Media library maintenance tool for Plex, Jellyfin and Emby.
+- [Bazarr](https://www.bazarr.media) (`bazarr.service`): Companion to Sonarr and Radarr that manages and downloads subtitles.
+- [SABnzbd](https://sabnzbd.org) (`sabnzbd.service`): Automated Usenet download tool.
+
 ## Grants
 
 You approve each of these before the stack starts.
@@ -251,7 +265,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `bazarr.service` is active.
 - `sabnzbd.service` is active.
 
-Manifest version 1.0, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
+Manifest version 1.1, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
 <!-- manifest:end -->
 
